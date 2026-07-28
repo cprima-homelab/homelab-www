@@ -1,0 +1,66 @@
+id: build-2025-11-06-001
+title: "Rebuilding k3s agent node on Debian 12"
+timestamp: "2025-11-06T14:32:00+01:00"
+
+context:
+  system: "homelab26"
+  site: "bonn"
+  environment: "lab"
+  host: "bonn-node-02"
+  os: "debian-12"
+  initiator: "christian"
+
+summary: >
+  Routine rebuild of a k3s agent after OS patching. The goal was to validate
+  automated provisioning via SaltStack and verify observability stack reintegration.
+
+inputs:
+  code_ref: "cprima-homelab/homelab26-iac@7b3e1a2"
+  salt_states:
+    - role.k3s-agent
+    - svc.node-exporter
+  packages:
+    - k3s=1.29.3
+    - docker-ce=26.0
+  configs:
+    - /etc/k3s/config.yaml
+
+actions:
+  - step: "Install prerequisites"
+    command: "apt install -y curl ca-certificates"
+    duration: 32
+    status: "ok"
+  - step: "Deploy salt states"
+    command: "salt-call state.apply"
+    duration: 184
+    status: "ok"
+    output: "11 states changed, 0 failed"
+  - step: "Register in k3s cluster"
+    status: "ok"
+
+outputs:
+  - artifact: "system-image"
+    path: "/var/backups/homelab26/bonn-node-02.img"
+    checksum: "sha256:5a2e91..."
+
+media:
+  - type: "screenshot"
+    path: "media/2025-11-06-node-join.png"
+    caption: "Node successfully joined cluster"
+  - type: "screenrecording"
+    path: "media/2025-11-06-build-session.mp4"
+    caption: "Full build session recording"
+
+analysis: >
+  Provisioning fully automated. Only minor delay observed during Docker service
+  restart. Grafana dashboard confirmed metrics within 5 minutes.
+
+references:
+  - "https://github.com/cprima-homelab/homelab26-iac/pull/12"
+  - "https://grafana.lab26.local/d/agents-overview"
+
+tags: [saltstack, homelab, k3s, rebuild]
+author: "Christian Prior-Mamulyan"
+result: "success"
+signature: "sha256:4f2aa3..."
+

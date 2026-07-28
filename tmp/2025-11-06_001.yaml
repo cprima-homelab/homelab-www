@@ -1,0 +1,80 @@
+id: build-2025-11-06-001
+title: "Prepare: Flashing DietPi for node01 (Windows 11 admin only)"
+timestamp: "2025-11-06T14:50:00+01:00"
+
+context:
+  system: "homelab26"
+  site: "wolfsburg"
+  environment: "lab"
+  host: "node01"
+  os: "DietPi (planned)"
+  initiator: "christian"
+
+summary: >
+  Preparation only (no write yet): set up Windows 11 tooling, fetch DietPi
+  image, stage config for node01 at 10.38.26.11.
+
+inputs:
+  code_ref: "cprima-homelab/homelab26-bootstrap@prep-rpi"
+  salt_states: []
+  packages:
+    - chocolatey
+    - raspberrypi-imager
+    - git
+    - 7zip
+    - openssh-client
+  configs:
+    - app/phy/prep/install-prereqs.ps1
+    - app/phy/prep/flash-dietpi.ps1
+    - app/phy/prep/config-dietpi.ps1
+    - target: node01 (hostname), ip 10.38.26.11, gw 10.38.26.1
+
+actions:
+  - step: "Install admin prerequisites (Chocolatey)"
+    command: "pwsh -File app/phy/prep/install-prereqs.ps1 -WithDevTools"
+    status: "skip"
+    output: "Planned; run elevated on Win11 admin box"
+
+  - step: "Download DietPi image"
+    command: "Invoke-WebRequest https://dietpi.com/downloads/images/DietPi_RPi-ARMv8-Bookworm.img.xz -OutFile %USERPROFILE%\\Downloads\\homelab26\\images\\DietPi_RPi-ARMv8-Bookworm.img.xz"
+    status: "skip"
+
+  - step: "Verify checksum"
+    command: "certutil -hashfile .\\DietPi_RPi-ARMv8-Bookworm.img.xz SHA256"
+    status: "skip"
+    output: "Compare with DietPi release checksum"
+
+  - step: "Prepare unattended settings (edit dietpi.txt on SD after flash)"
+    command: "pwsh -File app/phy/prep/config-dietpi.ps1 -BootDrive E: -Hostname node01 -LanIP 10.38.26.11 -Gateway 10.38.26.1 -Dns 1.1.1.1"
+    status: "skip"
+
+  - step: "Open Raspberry Pi Imager"
+    command: "rpi-imager  # GUI → Use custom → select downloaded image"
+    status: "skip"
+
+outputs:
+  - artifact: "dietpi-image"
+    path: "%USERPROFILE%/Downloads/homelab26/images/DietPi_RPi-ARMv8-Bookworm.img.xz"
+    checksum: "sha256:<to-fill>"
+
+media:
+  - type: "screenshot"
+    path: "media/2025-11-06-rpi-imager-custom.png"
+    caption: "Raspberry Pi Imager — Use custom image"
+  - type: "screenshot"
+    path: "media/2025-11-06-certutil-sha256.png"
+    caption: "Checksum verification on Windows"
+
+analysis: >
+  All prerequisites and scripts are staged. Next session: perform flash,
+  apply dietpi.txt, first boot, then install WireGuard + Salt minion.
+
+references:
+  - "https://dietpi.com/docs/install/"
+  - "https://community.chocolatey.org/packages/raspberrypi-imager"
+
+tags: [prep, windows11, dietpi, raspberry-pi, flashing]
+author: "Christian Prior-Mamulyan"
+result: "partial"
+signature: ""
+

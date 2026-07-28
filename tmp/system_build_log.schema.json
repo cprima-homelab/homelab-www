@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cprima-homelab.github.io/schema/system_build_log.schema.json",
+  "title": "System Build Log",
+  "description": "Structured record of a system build, usable both for auditing and for generating blog articles.",
+  "type": "object",
+  "required": ["id", "timestamp", "title", "context", "actions", "result"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for this build event, e.g., build-2025-11-06-001"
+    },
+    "title": {
+      "type": "string",
+      "description": "Short human-readable title for publication"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Build start time in ISO 8601 format"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "system": { "type": "string" },
+        "site": { "type": "string" },
+        "environment": { "type": "string", "enum": ["lab", "prod", "test", "dev"] },
+        "host": { "type": "string" },
+        "os": { "type": "string" },
+        "initiator": { "type": "string" }
+      },
+      "required": ["system", "environment"]
+    },
+    "summary": {
+      "type": "string",
+      "description": "Brief overview or narrative intro"
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "code_ref": { "type": "string", "description": "Git commit or tag" },
+        "salt_states": { "type": "array", "items": { "type": "string" } },
+        "packages": { "type": "array", "items": { "type": "string" } },
+        "configs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": { "type": "string" },
+          "command": { "type": "string" },
+          "duration": { "type": "number" },
+          "status": { "type": "string", "enum": ["ok", "fail", "skip"] },
+          "output": { "type": "string" }
+        },
+        "required": ["step", "status"]
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "artifact": { "type": "string" },
+          "path": { "type": "string" },
+          "checksum": { "type": "string" }
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["screenshot", "screenrecording"] },
+          "path": { "type": "string" },
+          "caption": { "type": "string" }
+        },
+        "required": ["type", "path"]
+      }
+    },
+    "analysis": {
+      "type": "string",
+      "description": "Observations, errors, insights—basis for blog body"
+    },
+    "references": {
+      "type": "array",
+      "items": { "type": "string", "format": "uri" }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "author": {
+      "type": "string",
+      "description": "Name or handle of the person documenting"
+    },
+    "result": {
+      "type": "string",
+      "enum": ["success", "failure", "partial"]
+    },
+    "signature": {
+      "type": "string",
+      "description": "SHA or digital signature for traceability"
+    }
+  }
+}
+
